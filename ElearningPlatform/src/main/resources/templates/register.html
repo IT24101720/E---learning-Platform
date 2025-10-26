@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main class="mx-auto" style="max-width: 500px;">
+        <h2 class="mb-4 text-center">Register</h2>
+
+        <!-- Error message -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input th:field="*{username}" class="form-control" required/>
+                <div th:errors="*{username}" class="text-danger small"></div>
+                <small class="form-text text-muted">Username must be 3-50 characters</small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input th:field="*{email}" type="email" class="form-control" required/>
+                <div th:errors="*{email}" class="text-danger small"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input th:field="*{password}" type="password" class="form-control" required/>
+                <div th:errors="*{password}" class="text-danger small"></div>
+                <small class="form-text text-muted">Password must be at least 6 characters</small>
+            </div>
+
+            <!-- REMOVED: Role selection - all users register as STUDENT -->
+
+            <button type="submit" class="btn btn-success w-100">Register</button>
+        </form>
+
+        <p class="mt-3 text-center">Already have an account? <a th:href="@{/login}">Login here</a></p>
+    </main>
+</div>
+</body>
+</html>

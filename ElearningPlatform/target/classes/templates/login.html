@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main class="text-center">
+        <h2 class="mb-4">Login</h2>
+        <div th:if="${param.error}" class="alert alert-danger">Invalid username or password.</div>
+        <div th:if="${param.logout}" class="alert alert-success">You have been logged out.</div>
+        <form th:action="@{/login}" method="post" class="mx-auto" style="max-width: 350px;">
+            <div class="mb-3">
+                <input name="username" placeholder="Username" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+                <input name="password" type="password" placeholder="Password" class="form-control" required/>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+        <p class="mt-3">Don't have an account? <a th:href="@{/register}">Register here</a></p>
+    </main>
+</div>
+</body>
+</html>

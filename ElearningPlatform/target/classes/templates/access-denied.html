@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Access Denied</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main class="text-center">
+        <div class="alert alert-danger">
+            <h1>Access Denied</h1>
+            <p>You don't have permission to access this page.</p>
+            <a th:href="@{/browse}" class="btn btn-primary">Go to Browse</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

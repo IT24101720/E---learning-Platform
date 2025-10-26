@@ -1,0 +1,72 @@
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>My Profile</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main class="mx-auto" style="max-width: 500px;">
+        <h2 class="mb-4 text-center">Your Profile</h2>
+
+        <!-- Success message -->
+        <div th:if="${param.success}" class="alert alert-success">
+            Profile updated successfully!
+        </div>
+
+        <!-- Error message -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- Profile Update Form -->
+        <form th:action="@{/profile/update}" th:object="${user}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input th:field="*{username}" class="form-control" required/>
+                <div th:errors="*{username}" class="text-danger small"></div>
+                <small class="form-text text-muted">Username must be 3-50 characters. Changing username will log you out.</small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input th:field="*{email}" type="email" class="form-control" required/>
+                <div th:errors="*{email}" class="text-danger small"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">New Password (leave blank to keep current)</label>
+                <input type="password" th:field="*{password}" class="form-control"/>
+                <div th:errors="*{password}" class="text-danger small"></div>
+                <small class="form-text text-muted">Password must be at least 6 characters if changing</small>
+            </div>
+
+            <!-- Role display (read-only for non-admins) -->
+            <div class="mb-3">
+                <label class="form-label">Role</label>
+                <input type="text" th:value="${user.role}" class="form-control" readonly disabled/>
+                <small class="form-text text-muted">Contact an administrator to change your role</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+        </form>
+
+        <!-- Delete Account Form -->
+        <form th:action="@{/profile/delete}" method="post" class="mt-3"
+              onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');">
+            <input type="hidden" th:value="${user.id}" name="id"/>
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-danger w-100">Delete Account</button>
+        </form>
+
+        <div class="mt-3 text-center">
+            <a th:href="@{/}" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

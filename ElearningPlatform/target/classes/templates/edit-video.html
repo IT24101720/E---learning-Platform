@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Edit Video</title>
+  <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+  <main>
+    <h2>Edit Video</h2>
+    <form th:action="@{/videos/{id}/edit(id=${video.id})}" th:object="${video}" method="post" class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input th:field="*{title}" class="form-control"/>
+        <div th:errors="*{title}" class="text-danger"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea th:field="*{description}" class="form-control"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Tags</label>
+        <input th:field="*{tags}" class="form-control"/>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a th:href="@{/browse}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Stream Video</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main>
+        <!-- Error message for unauthorized actions -->
+        <div th:if="${param.error}" class="alert alert-danger">
+            You don't have permission to perform this action.
+        </div>
+
+        <h2 th:text="${video.title}"></h2>
+        <video width="100%" controls>
+            <source th:src="@{${video.filePath}}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <p th:text="${video.description}"></p>
+
+        <div class="mt-3">
+            <span class="badge bg-success"><i class="bi bi-hand-thumbs-up"></i> Likes: <span th:text="${likeCount}"></span></span>
+            <span class="badge bg-info ms-2"><i class="bi bi-star-fill"></i> Average Rating: <span th:text="${#numbers.formatDecimal(averageRating, 1, 1)} + '/5'"></span></span>
+        </div>
+
+        <h4 class="mt-4">Like/Rate</h4>
+        <form th:action="@{/videos/{id}/like(id=${video.id})}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success"><i class="bi bi-hand-thumbs-up"></i> Like</button>
+        </form>
+        <form th:action="@{/videos/{id}/unlike(id=${video.id})}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-hand-thumbs-down"></i> Unlike</button>
+        </form>
+        <form th:action="@{/videos/{id}/rate(id=${video.id})}" method="post" class="mt-2 d-inline-block">
+            <select name="value" class="form-select d-inline w-auto">
+                <option value="1">1 Star</option>
+                <option value="2">2 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="5">5 Stars</option>
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-star"></i> Rate</button>
+        </form>
+
+        <h4 class="mt-4">Comments</h4>
+        <ul class="list-group mb-3">
+            <li class="list-group-item" th:each="comment : ${comments}">
+                <strong th:text="${comment.user.username}"></strong>: <span th:text="${comment.text}"></span>
+
+                <!-- Show edit/delete buttons only if user is comment owner or admin -->
+                <div class="mt-2"
+                     th:if="${#authentication.principal.id == comment.user.id} or ${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <form th:action="@{/comments/{id}/edit(id=${comment.id})}" method="post" class="d-inline">
+                        <input name="text" th:value="${comment.text}" class="form-control d-inline w-50"/>
+                        <button type="submit" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i> Edit</button>
+                    </form>
+                    <form th:action="@{/comments/{id}/delete(id=${comment.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this comment?');">
+                        <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+
+        <form th:action="@{/videos/{id}/comment(id=${video.id})}" method="post">
+            <textarea name="text" placeholder="Add comment..." class="form-control" required></textarea>
+            <button type="submit" class="btn btn-primary mt-2"><i class="bi bi-chat-dots"></i> Comment</button>
+        </form>
+    </main>
+</div>
+</body>
+</html>

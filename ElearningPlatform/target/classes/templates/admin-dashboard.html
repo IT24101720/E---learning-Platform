@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Admin Dashboard</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main>
+        <h2>Admin Dashboard</h2>
+
+        <!-- Success / Error Alerts -->
+        <div th:if="${param.success}" class="alert alert-success mt-2">
+            <span th:if="${param.success == 'user_created'}">User created successfully!</span>
+            <span th:if="${param.success == 'user_updated'}">User updated successfully!</span>
+            <span th:if="${param.success == 'user_deleted'}">User deleted successfully!</span>
+            <span th:if="${param.success == 'video_deleted'}">Video deleted successfully!</span>
+            <span th:if="${param.success == 'role_updated'}">User role updated successfully!</span>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger mt-2">
+            <span th:if="${param.error == 'update_failed'}">Update failed!</span>
+            <span th:if="${param.error == 'user_not_found'}">User not found!</span>
+            <span th:if="${param.error == 'user_delete_failed'}">Failed to delete user!</span>
+            <span th:if="${param.error == 'video_delete_failed'}">Failed to delete video!</span>
+            <span th:if="${param.error == 'invalid_role'}">Invalid role selected!</span>
+            <span th:if="${param.error == 'role_update_failed'}">Failed to update role!</span>
+        </div>
+
+        <div th:if="${duplicateError}" class="alert alert-danger mt-2" th:text="${duplicateError}"></div>
+
+        <h4 class="mt-4">Users</h4>
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.email}"></td>
+                <td>
+                    <!-- Role change dropdown -->
+                    <form th:action="@{/admin/users/{id}/update-role(id=${user.id})}"
+                          method="post"
+                          class="d-inline">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+                        <select name="role" class="form-select form-select-sm d-inline w-auto"
+                                onchange="this.form.submit()">
+                            <option value="STUDENT" th:selected="${user.role == 'STUDENT'}">Student</option>
+                            <option value="INSTRUCTOR" th:selected="${user.role == 'INSTRUCTOR'}">Instructor</option>
+                            <option value="ADMIN" th:selected="${user.role == 'ADMIN'}">Admin</option>
+                        </select>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{/admin/users/{id}/delete(id=${user.id})}"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Delete this user?');">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Add User Form -->
+        <h5>Add New User</h5>
+        <form th:action="@{/admin/users/add}" th:object="${newUser}" method="post"
+              class="col-md-6 needs-validation" novalidate>
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+
+            <div class="mb-3">
+                <input th:field="*{username}" placeholder="Username" class="form-control"/>
+                <div th:if="${#fields.hasErrors('username')}" class="text-danger small"
+                     th:errors="*{username}"></div>
+            </div>
+
+            <div class="mb-3">
+                <input th:field="*{email}" placeholder="Email" class="form-control"/>
+                <div th:if="${#fields.hasErrors('email')}" class="text-danger small"
+                     th:errors="*{email}"></div>
+            </div>
+
+            <div class="mb-3">
+                <input th:field="*{password}" type="password" placeholder="Password"
+                       class="form-control"/>
+                <div th:if="${#fields.hasErrors('password')}" class="text-danger small"
+                     th:errors="*{password}"></div>
+            </div>
+
+            <div class="mb-3">
+                <select th:field="*{role}" class="form-select">
+                    <option value="STUDENT">Student</option>
+                    <option value="INSTRUCTOR">Instructor</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success">Add User</button>
+        </form>
+
+        <h4 class="mt-4">Videos</h4>
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Uploader</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="video : ${videos}">
+                <td th:text="${video.title}"></td>
+                <td th:text="${video.uploader.username}"></td>
+                <td>
+                    <form th:action="@{/admin/videos/{id}/delete(id=${video.id})}"
+                          method="post"
+                          onsubmit="return confirm('Delete this video?');">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

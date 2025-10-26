@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Browse Videos</title>
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div th:replace="~{layout :: layout(~{::main})}">
+    <main>
+        <h2 class="mb-4">Browse Videos</h2>
+        <form method="get" action="/browse" class="mb-4">
+            <input type="text" name="query" placeholder="Search videos..." class="form-control"/>
+        </form>
+        <div th:if="${#lists.isEmpty(videos)}">
+            <p class="text-muted">No videos found.</p>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3" th:each="video : ${videos}">
+                <div class="card shadow-sm h-100 bg-white">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${video.title}"></h5>
+                        <p class="card-text text-muted" th:text="${video.description}"></p>
+                        <p class="card-text"><small class="text-muted">Uploaded by: <span th:text="${video.uploader.username}"></span></small></p>
+                        <a th:href="@{'/stream/' + ${video.id}}" class="btn btn-primary btn-sm"><i class="bi bi-play"></i> Watch</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
